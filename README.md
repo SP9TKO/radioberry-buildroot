@@ -7,7 +7,7 @@ The main idea is simple. Build an image with one command, write it to a microSD 
 This is a solo final project for **Linux Embedded System Topics and Projects**, by [SP9TKO](https://github.com/SP9TKO).
 
 - [Project Overview](https://github.com/SP9TKO/radioberry-buildroot/wiki/Project-Overview)
-- [Schedule](https://github.com/SP9TKO/radioberry-buildroot/wiki/Schedule)
+- [Schedule](https://github.com/SP9TKO/radioberry-buildroot/wiki/Project-Schedule)
 - [Implementation issues](https://github.com/SP9TKO/radioberry-buildroot/issues)
 
 **Current stage:** project proposal. Image builds and hardware support are planned. Test results will be added during the implementation sprints.
