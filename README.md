@@ -2,8 +2,7 @@
 
 A dedicated Linux system for RadioBerry V2.0 on Raspberry Pi 4 and Raspberry Pi 5.
 
-The main idea is simple. Build an image with one command, write it to a microSD card, and use the radio from a display connected to the Pi. Buildroot will include the required kernel, driver, public FPGA gateware, and SDR software. Docker will provide the build environment on the host computer.
-
+The goal is to generate a bootable microSD card image with a single command. Buildroot will integrate the Linux kernel, RadioBerry driver, public FPGA gateware, and SDR applications. Docker will provide a reproducible build environment. The resulting system will support local radio operation using a display connected to the Raspberry Pi.
 This is a solo final project for **Linux Embedded System Topics and Projects**, by [SP9TKO](https://github.com/SP9TKO).
 
 - [Project Overview](https://github.com/SP9TKO/radioberry-buildroot/wiki/Project-Overview)
