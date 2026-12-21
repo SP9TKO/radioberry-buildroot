@@ -1,0 +1,6 @@
+/.work/
+/output/
+__pycache__/
+ssh-password.txt
+*.img
+*.log

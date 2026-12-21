@@ -1,0 +1,15 @@
+config BR2_PACKAGE_RADIOBERRY
+	bool "RadioBerry for Raspberry Pi 4 or 5"
+	depends on BR2_aarch64 && BR2_LINUX_KERNEL
+	depends on BR2_LINUX_KERNEL_DTB_OVERLAY_SUPPORT
+	depends on BR2_PACKAGE_RPI_FIRMWARE
+	depends on (BR2_LINUX_KERNEL_DEFCONFIG = "bcm2711" && BR2_PACKAGE_RPI_FIRMWARE_VARIANT_PI4) || \
+		BR2_LINUX_KERNEL_DEFCONFIG = "bcm2712"
+	help
+	  The driver and device tree overlay are built for the selected Pi.
+	  The matching FPGA gateware is installed.
+
+	  Pi 4 with GPIO and a 10CL016 FPGA
+	  Pi 5 with RP1 PIO and a 10CL025 FPGA
+
+	  https://github.com/pa3gsb/Radioberry-2.x

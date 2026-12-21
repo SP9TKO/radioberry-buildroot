@@ -1,0 +1,5 @@
+# SHA-256 of the upstream archive at the pinned commit.
+sha256  cb788d0fd8544f8a5f2be9581bd668e6d0108e71043945aeacdc632d9d2f8449  radioberry-39f6351f167e7dc3925debac8bf07ec9392cf4df.tar.gz
+# Driver license notice in the patched source.
+sha256  0ae1e368ec2c50726d0b9f0fa03aa93cdfc0837c32dc66421952f7b478620131  SBC/rpi-4/device_driver/driver/radioberry.c
+sha256  2c597ed2cfa820f3ed67c34db0fb7ad6093e1290be64026e715e856102ab579d  SBC/rpi-5/device_driver/pio-mode/driver/rb2-rp1-pio.c

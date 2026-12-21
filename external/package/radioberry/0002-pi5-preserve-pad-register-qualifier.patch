@@ -1,0 +1,42 @@
+Pi 5: preserve the volatile pad pointer and clarify RX error handling
+
+Keep the qualifier of the mapped register base on its derived pointer.
+Brace the early return so clock setup is unambiguously outside it.
+
+Upstream: local compatibility fix for Radioberry 5.55
+
+--- a/SBC/rpi-5/device_driver/pio-mode/driver/include/rb2-rpi5.h
++++ b/SBC/rpi-5/device_driver/pio-mode/driver/include/rb2-rpi5.h
+@@ -35,7 +35,7 @@
+ extern  volatile uint32_t *PADBase;
+ extern  volatile uint32_t *SPIBase;
+ 
+-extern uint32_t *Pad;
++extern volatile uint32_t *Pad;
+ 
+ #define rio ((rioregs *)RIOBase)
+ #define rioSET ((rioregs *)(RIOBase + 0x2000 / 4))
+--- a/SBC/rpi-5/device_driver/pio-mode/driver/src/rb2-rpi5.c
++++ b/SBC/rpi-5/device_driver/pio-mode/driver/src/rb2-rpi5.c
+@@ -15,7 +15,7 @@
+ volatile uint32_t *RIOBase = NULL;
+ volatile uint32_t *PADBase = NULL;
+ 
+-uint32_t *Pad = NULL;
++volatile uint32_t *Pad = NULL;
+ 
+ 
+ int initialize_rpi(void) {
+--- a/SBC/rpi-5/device_driver/pio-mode/driver/src/rb2-rx-stream.c
++++ b/SBC/rpi-5/device_driver/pio-mode/driver/src/rb2-rx-stream.c
+@@ -108,8 +108,9 @@
+ {
+     int ret = radioberry_init_ctx(ctx);
+ 
+-    if (ret)
++    if (ret) {
+         return ret;
++    }
+ 
+ 	initialize_gpio_for_output(pins->clock);
+ 	clr_pin(pins->clock);

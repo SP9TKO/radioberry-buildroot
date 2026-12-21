@@ -1,0 +1,58 @@
+Pi 4: use the kernel IRQ callback ABI and file-local helper linkage
+
+The handler returned a function pointer and accepted a third argument.
+Use the two-argument callback type from linux/interrupt.h without a cast.
+Keep single-translation-unit helpers private. No GPIO protocol changes.
+
+Upstream: local compatibility fix for Radioberry 4.02
+
+--- a/SBC/rpi-4/device_driver/driver/radioberry.c
++++ b/SBC/rpi-4/device_driver/driver/radioberry.c
+@@ -83,9 +83,10 @@
+ static unsigned int irqNumber; 
+ static struct gpio_desc *gpio_desc = NULL;
+ 
+-static irq_handler_t radioberry_irq_handler(unsigned int irq, void *dev_id, struct pt_regs *regs){
++static irqreturn_t radioberry_irq_handler(int irq, void *dev_id)
++{
+ 	wake_up_interruptible(&rx_sample_queue);
+-    return (irq_handler_t) IRQ_HANDLED;      
++	return IRQ_HANDLED;
+ }
+ 
+ static void firmware_load(const char *firmware, int size) {
+@@ -122,7 +123,7 @@
+ 	release_firmware(fw_entry);
+ }
+ 
+-ssize_t radioberry_read(struct file *flip, char *buf, size_t count, loff_t *pos) {
++static ssize_t radioberry_read(struct file *flip, char *buf, size_t count, loff_t *pos) {
+ 	unsigned char rx_stream[SAMPLE_BYTES]={};
+ 	if ((((*rpi_read_io) >> 25) & 1) == 0)	wait_event_interruptible(rx_sample_queue, (((*rpi_read_io) >> 25) & 1) != 0);	
+ 	count = rxStream(_nrx, rx_stream);  
+@@ -297,7 +298,7 @@
+ 	// Get the IRQ number for the GPIO pin
+ 	// This next call requests an interrupt line
+ 	result = request_irq(irqNumber,             
+-						(irq_handler_t) radioberry_irq_handler, 
++						radioberry_irq_handler,
+ 						IRQF_TRIGGER_RISING,   // Interrupt on rising edge  RQF_TRIGGER_RISING
+ 						"radioberry_rx_irq",    // Used in /proc/interrupts to identify the owner
+ 					NULL);
+--- a/SBC/rpi-4/device_driver/driver/radioberry_rpi.h
++++ b/SBC/rpi-4/device_driver/driver/radioberry_rpi.h
+@@ -35,12 +35,12 @@
+ 
+ volatile uint32_t *spiReg  = NULL;
+ 
+-void initialize_gpio_for_output(volatile uint32_t *gpio_registerset, int bit) {
++static void initialize_gpio_for_output(volatile uint32_t *gpio_registerset, int bit) {
+   *(gpio_registerset+(bit/10)) &= ~(7<<((bit%10)*3));  // prepare: set as input
+   *(gpio_registerset+(bit/10)) |=  (1<<((bit%10)*3));  // set as output.
+ }
+ 
+-void initialize_gpio_for_input(volatile uint32_t *gpio_registerset, int bit) {
++static void initialize_gpio_for_input(volatile uint32_t *gpio_registerset, int bit) {
+   *(gpio_registerset+(bit/10)) &= ~(7<<((bit%10)*3));  // prepare: set as input
+ }
+ 

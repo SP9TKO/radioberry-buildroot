@@ -1,0 +1,6 @@
+# S50dropbear sources this file. Wait for the card owner to set a password.
+if ! grep -q '^root:\$' /etc/shadow && [ ! -s /root/.ssh/authorized_keys ]; then
+    echo "SSH is disabled. Set a password on the boot partition first."
+    exit 0
+fi
+DROPBEAR_ARGS=""

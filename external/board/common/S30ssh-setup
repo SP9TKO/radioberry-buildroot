@@ -1,0 +1,34 @@
+#!/bin/sh
+set -eu
+
+[ "$1" = start ] || exit 0
+# Only an untouched image has the initial '*' password field.
+grep -q '^root:\*:' /etc/shadow || exit 0
+
+# These images boot from partition 2. Partition 1 on the same disk is FAT.
+boot=
+for arg in $(cat /proc/cmdline); do
+    case "$arg" in
+        root=/dev/*2) root=${arg#root=}; boot=${root%2}1 ;;
+    esac
+done
+[ -b "$boot" ] || exit 1
+dir=/run/ssh-setup
+mkdir -p "$dir"
+mount -t vfat -o nodev,nosuid,noexec,umask=077 "$boot" "$dir"
+trap 'umount "$dir"' EXIT
+
+file=$dir/ssh-password.txt
+[ -f "$file" ] || exit 0
+# Accept exactly one newline-terminated SHA-512 crypt hash. Never source the file.
+size=$(wc -c < "$file")
+if [ "$size" -gt 107 ] || ! IFS= read -r hash < "$file" ||
+   [ "$size" -ne "$((${#hash} + 1))" ] ||
+   ! printf '%s\n' "$hash" | grep -Eq '^\$6\$[./A-Za-z0-9]{1,16}\$[./A-Za-z0-9]{86}$'; then
+    echo "Invalid ssh-password.txt. The root account is still locked." >&2
+    exit 1
+fi
+printf 'root:%s\n' "$hash" | chpasswd -e
+sync
+rm "$file"
+echo "Initial root password installed."
